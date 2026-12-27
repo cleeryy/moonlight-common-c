@@ -143,6 +143,7 @@ static PPLT_CRYPTO_CONTEXT decryptionCtx;
 #define PTYPE_SET_MOTION_EVENT      0x5501 // Sunshine protocol extension
 #define PTYPE_SET_RGB_LED           0x5502 // Sunshine protocol extension
 #define PTYPE_DS_ADAPTIVE_TRIGGERS  0x5503 // Sunshine protocol extension
+#define PTYPE_EXEC_SERVER_CMD       0x3000 // Apollo protocol extension
 
 #define PAYLOAD_REQUEST_IDR_FRAME     "\x00\x00"
 #define PAYLOAD_LEN_REQUEST_IDR_FRAME 2
@@ -1801,4 +1802,15 @@ bool LiGetHdrMetadata(PSS_HDR_METADATA metadata) {
     PltUnlockMutex(&hdrMutex);
 
     return true;
+}
+
+// Send a server command request to the Apollo host (A23.6).
+int LiSendExecServerCmd(uint8_t cmdId) {
+    uint8_t payload[4] = {cmdId, 0, 0, 0};
+    return sendMessageEnet(PTYPE_EXEC_SERVER_CMD,
+                           sizeof(payload),
+                           payload,
+                           CTRL_CHANNEL_SERVERCTL,
+                           ENET_PACKET_FLAG_RELIABLE,
+                           false) ? 1 : 0;
 }
